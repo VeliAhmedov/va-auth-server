@@ -1,0 +1,12 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: va-auth-postgres   # container will be created from already created image
+    environment:
+      POSTGRES_DB: authdb
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: auth
+    ports: ["5434:5432"]                 # map host port 5434 to container port 5432
+    volumes: [va_auth_pgdata:/var/lib/postgresql]
+volumes:
+  va_auth_pgdata:
