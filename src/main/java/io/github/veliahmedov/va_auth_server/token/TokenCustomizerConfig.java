@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.core.oidc.endpoint.OidcParameterNames;
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
@@ -19,22 +20,50 @@ public class TokenCustomizerConfig {
     @Bean
     OAuth2TokenCustomizer<JwtEncodingContext> accessTokenCustomizer(UserRepository users) {
         return context -> {
-            // we only want to modify access token
-            if (!OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) return;
-            // check grant type
+            // "CLIENT_CREDENTIALS" means app acting on its own behalf, no human user logged in so skip it
             if (AuthorizationGrantType.CLIENT_CREDENTIALS.equals(context.getAuthorizationGrantType())) return;
+            String type = context.getTokenType().getValue();
+            // access token: used to access protected areas
+            boolean isAccess = OAuth2TokenType.ACCESS_TOKEN.getValue().equals(type);
+            // OIDC ID token, provide identity info about the authenticated user
+            boolean isId = OidcParameterNames.ID_TOKEN.equals(type);
+            // ignore tokens other than access and ID
+            if (!isAccess && !isId) return;
             // it (Authentication) means currently authed identity (authenticated user) -> username = user; authorities = ROLE_USER
             Authentication principal = context.getPrincipal();
-            // "sub" will be username so we change to DB UUID instead ("sub": "user" -> "sub": "5400-4tt000"
-            // username can change, UUID is pointer to actual value no matter it changes
+            // principal is authed user so we get if present user by username
             users.findByUsername(principal.getName()).ifPresent(u -> {
+                // "sub" will be username so we change to DB UUID instead ("sub": "user" -> "sub": "5400-4tt000"
+                // username can change, UUID is pointer to actual value no matter it changes
                 context.getClaims().subject(u.getId().toString());
-                // extract ROLES from authorities and insert to jwt
-                Set<String> roles = principal.getAuthorities().stream()
-                        .map(GrantedAuthority::getAuthority)
-                        .filter(a -> a.startsWith("ROLE_"))
-                        .collect(Collectors.toSet());
-                context.getClaims().claim("roles", roles);
+                // below are for 2 different claims, access and ID token
+                // ACCESS TOKEN claims -> only sub changed + rules (ADMIN, USER) + standard claims remains
+                if (isAccess) {
+                    // while optional, typ wasn't shown in jwt.io so with this it is shown as well
+                    // why at+ is because ID token also considered JWT as well so we put at (access token) abbreviation
+                    context.getJwsHeader().type("at+jwt");
+                    // extract ROLES from authorities and insert to jwt
+                    Set<String> roles = principal.getAuthorities().stream()
+                            .map(GrantedAuthority::getAuthority)
+                            .filter(a -> a.startsWith("ROLE_"))
+                            .collect(Collectors.toSet());
+                    context.getClaims().claim("roles", roles);
+                }
+                // ID TOKEN claims -> only retrieve personal data when that scope requested
+                if (isId) {
+                    // extract scopes authorized for current token
+                    Set<String> scopes = context.getAuthorizedScopes();
+                    // if "profile" scope granted, ID token receives username
+                    if (scopes.contains("profile")){
+                        context.getClaims().claim("preferred_username", u.getUsername());
+                    }
+                    // if "email" scope granted, ID token receives email address
+                    if (scopes.contains("email")){
+                        context.getClaims().claim("email", u.getEmail());
+                        // false for now as email verification not implemented
+                        context.getClaims().claim("email_verified", false);
+                    }
+                }
             });
         };
     }

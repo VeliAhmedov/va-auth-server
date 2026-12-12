@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Set;
 import java.util.UUID;
-// after  app started, automatically populate db with initial users and oauth2 clients
+// after  app started, automatically populate db with initial test users and oauth2 clients
 @Component
 public class DataBootstrap implements ApplicationRunner {
     // to find and save oauth2 clients (to request access to resource on behalf of user)
@@ -59,7 +59,11 @@ public class DataBootstrap implements ApplicationRunner {
                     .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                     .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
                     .redirectUri("http://127.0.0.1:8080/login/oauth2/code/demo-client")
-                    .scope(OidcScopes.OPENID).scope(OidcScopes.PROFILE)
+                    .scope(OidcScopes.OPENID) // enable OIDC user auth and an ID token.
+                    .scope(OidcScopes.PROFILE) // request profile claims like  username
+                    .scope(OidcScopes.EMAIL) // request mail claims
+                    .scope("api.read") // request permission to read API
+                    .scope("api.write") // request permission to modify API
                     .clientSettings(ClientSettings.builder()
                             .requireAuthorizationConsent(true).requireProofKey(true).build())
                     .build());
@@ -72,10 +76,15 @@ public class DataBootstrap implements ApplicationRunner {
                     .clientAuthenticationMethod(ClientAuthenticationMethod.NONE)
                     .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                     .redirectUri("http://127.0.0.1:5173/callback")
+                    //unlike demo-client, it doesn't have permission for modification
                     .scope(OidcScopes.OPENID)
+                    .scope(OidcScopes.PROFILE)
+                    .scope(OidcScopes.EMAIL)
+                    .scope("api.read")
                     .clientSettings(ClientSettings.builder()
                             .requireAuthorizationConsent(true).requireProofKey(true).build())
                     .build());
         }
     }
 }
+// depending on request from auth server or authorization, it can send different user info

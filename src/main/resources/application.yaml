@@ -1,15 +1,28 @@
 server:
   port: 9000
 
+
 #logging:
 #  level:
 #    org.springframework.security: DEBUG
 
+#key store related auth info taken from keytool command created  keys/auth.p12 file
+auth:
+  keystore:
+    path: ${AUTH_KEYSTORE_PATH:file:keys/auth.p12}
+    password: ${AUTH_KEYSTORE_PASSWORD}
+    alias: ${AUTH_KEY_ALIAS:auth-key}
+
 spring:
+  # this will enable us, to read from .env files without even putting location of path in IntelliJ Run/Debug config env files part
+  config:
+    import: optional:file:.env[.properties]
+
   datasource:
     url: jdbc:postgresql://localhost:5434/authdb
     username: auth
     password: auth
+
   jpa:
     hibernate:
       ddl-auto: validate             # check mapping of entity match database scheme

@@ -31,3 +31,6 @@ RegisteredClient -> An application registered with your authorization server
 
 ---------------------------------------------------------------------------------
 
+PS D:\va-auth-server> keytool -genkeypair -alias auth-key -keyalg RSA -keysize 2048 -validity 3650 -storetype PKCS12 -keystore keys/auth.p12 -dname "CN=va-auth-server"
+Enter keystore password:
+Re-enter new password: 
