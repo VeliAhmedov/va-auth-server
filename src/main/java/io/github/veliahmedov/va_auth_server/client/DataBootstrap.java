@@ -11,9 +11,11 @@ import org.springframework.security.oauth2.core.oidc.OidcScopes;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
+import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.util.Set;
 import java.util.UUID;
 // after  app started, automatically populate db with initial test users and oauth2 clients
@@ -66,6 +68,7 @@ public class DataBootstrap implements ApplicationRunner {
                     .scope("api.write") // request permission to modify API
                     .clientSettings(ClientSettings.builder()
                             .requireAuthorizationConsent(true).requireProofKey(true).build())
+                            .tokenSettings(tokenSettings())
                     .build());
         }
         //public client
@@ -75,6 +78,7 @@ public class DataBootstrap implements ApplicationRunner {
                     .clientName("Demo SPA (public)")
                     .clientAuthenticationMethod(ClientAuthenticationMethod.NONE)
                     .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+                    .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
                     .redirectUri("http://127.0.0.1:5173/callback")
                     //unlike demo-client, it doesn't have permission for modification
                     .scope(OidcScopes.OPENID)
@@ -85,6 +89,25 @@ public class DataBootstrap implements ApplicationRunner {
                             .requireAuthorizationConsent(true).requireProofKey(true).build())
                     .build());
         }
+        // third client for machine to machine call testing
+        if (clients.findByClientId("demo-service") == null) {
+            clients.save(RegisteredClient.withId(UUID.randomUUID().toString())
+                    .clientId("demo-service")
+                    .clientName("Demo Service (client credentials)")
+                    .clientSecret(encoder.encode("service-secret"))
+                    .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+                    .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
+                    .scope("api.read")
+                    .tokenSettings(tokenSettings())
+                    .build());
+        }
+    }
+    private static TokenSettings tokenSettings() {
+        return TokenSettings.builder()
+                .accessTokenTimeToLive(Duration.ofMinutes(10))
+                .refreshTokenTimeToLive(Duration.ofHours(4))
+                .reuseRefreshTokens(false)   // every refresh token gives new refresh token to use
+                .build();
     }
 }
 // depending on request from auth server or authorization, it can send different user info
