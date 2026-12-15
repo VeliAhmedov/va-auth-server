@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VA Auth Server</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="card">
+    <h1>VA Auth Server</h1>
+    <p class="muted">OAuth 2.1 / OpenID Connect authorization server.</p>
+
+    <div sec:authorize="isAuthenticated()">
+        <p>Signed in as <strong sec:authentication="name">user</strong></p>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="secondary">Sign out</button>
+        </form>
+    </div>
+
+    <div sec:authorize="!isAuthenticated()">
+        <a class="button" th:href="@{/login}">Sign in</a>
+        <a class="button secondary" th:href="@{/register}">Create account</a>
+    </div>
+
+    <p class="muted small"><a th:href="@{/.well-known/openid-configuration}">Discovery document</a></p>
+</main>
+</body>
+</html>
