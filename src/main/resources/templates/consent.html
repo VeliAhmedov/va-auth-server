@@ -7,38 +7,65 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-<main class="card">
-    <h1>Authorize <span th:text="${consent.clientName}">App</span></h1>
-    <p class="muted">Signed in as <strong th:text="${consent.principalName}">user</strong></p>
+<main class="card wide">
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark">V</span>
+        VA AUTH
+    </a>
+    <p class="eyebrow">Permission request</p>
+    <h1>Review access</h1>
+    <p class="lead">Review what this application is requesting before sharing account access.</p>
 
-    <form th:action="@{/oauth2/authorize}" method="post">
+    <section class="client-summary" aria-label="Application requesting access">
+        <span class="client-icon" aria-hidden="true">A</span>
+        <div>
+            <p class="client-name" th:text="${consent.clientName}">App</p>
+            <p class="client-detail">Requesting access to your account</p>
+        </div>
+    </section>
+
+    <div class="status-row">
+        <span class="status-pill"><span class="status-dot"></span> Signed in as <strong th:text="${consent.principalName}">user</strong></span>
+        <span class="status-pill">OAuth 2.0 authorization</span>
+    </div>
+
+    <form id="approve-consent" th:action="@{/oauth2/authorize}" method="post">
         <input type="hidden" name="client_id" th:value="${consent.clientId}">
         <input type="hidden" name="state" th:value="${consent.state}">
 
         <div th:if="${!consent.toApprove.isEmpty()}">
-            <p><strong th:text="${consent.clientName}">App</strong> wants permission to:</p>
-            <label class="check" th:each="s : ${consent.toApprove}">
+            <h2 class="permission-heading">Allow this app to:</h2>
+            <div class="permission-list">
+            <label class="permission" th:each="s : ${consent.toApprove}">
                 <input type="checkbox" name="scope" th:value="${s.scope}" checked>
-                <span th:text="${s.description}">Scope</span>
+                <span>
+                    <span class="permission-title" th:text="${s.description}">Scope</span>
+                    <span class="permission-hint" th:text="${s.scope}">scope.name</span>
+                </span>
             </label>
+            </div>
         </div>
 
         <div th:if="${!consent.approved.isEmpty()}">
-            <p class="muted">Already allowed:</p>
-            <label class="check" th:each="s : ${consent.approved}">
-                <input type="checkbox" checked disabled>
-                <span th:text="${s.description}">Scope</span>
-            </label>
+            <h2 class="permission-heading">Previously allowed</h2>
+            <div class="approved-list">
+                <div class="approved-item" th:each="s : ${consent.approved}">
+                    <span class="approved-check" aria-hidden="true">✓</span>
+                    <span th:text="${s.description}">Scope</span>
+                </div>
+            </div>
         </div>
 
-        <button type="submit">Allow</button>
+        <p class="security-note"><strong>Good to know:</strong> Only approve requests from applications you trust. Your password is never shared with the application.</p>
     </form>
-
-    <form th:action="@{/oauth2/authorize}" method="post">
-        <input type="hidden" name="client_id" th:value="${consent.clientId}">
-        <input type="hidden" name="state" th:value="${consent.state}">
-        <button type="submit" class="secondary">Cancel</button>
-    </form>
+    <div class="decision-actions">
+        <button type="submit" form="approve-consent">Allow selected access</button>
+        <form th:action="@{/oauth2/authorize}" method="post">
+            <input type="hidden" name="client_id" th:value="${consent.clientId}">
+            <input type="hidden" name="state" th:value="${consent.state}">
+            <button type="submit" class="secondary">Cancel</button>
+        </form>
+    </div>
 </main>
 </body>
 </html>

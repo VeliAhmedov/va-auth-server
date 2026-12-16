@@ -8,23 +8,29 @@
 </head>
 <body>
 <main class="card">
-    <h1>Sign in</h1>
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark">V</span>
+        VA AUTH
+    </a>
+    <p class="eyebrow">Your identity, protected</p>
+    <h1>Welcome back</h1>
+    <p class="lead">Sign in to continue to the application requesting access.</p>
 
     <p class="alert error" th:if="${param.error}">Invalid credentials</p>
     <p class="alert ok" th:if="${param.logout}">You have been signed out</p>
     <p class="alert ok" th:if="${param.registered}">Account created. You can sign in now.</p>
 
     <form th:action="@{/login}" method="post">
-        <label for="username">Username</label>
+        <label class="field-label" for="username">Username</label>
         <input type="text" id="username" name="username" autocomplete="username" required autofocus>
 
-        <label for="password">Password</label>
+        <label class="field-label" for="password">Password</label>
         <input type="password" id="password" name="password" autocomplete="current-password" required>
 
-        <button type="submit">Sign in</button>
+        <button type="submit" class="full-width">Sign in securely</button>
     </form>
 
-    <p class="muted small">No account? <a th:href="@{/register}">Create one</a></p>
+    <p class="muted small footer-note">New here? <a th:href="@{/register}">Create an account</a></p>
 </main>
 </body>
 </html>

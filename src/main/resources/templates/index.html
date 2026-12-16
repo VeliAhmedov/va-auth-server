@@ -9,22 +9,48 @@
 </head>
 <body>
 <main class="card">
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark">V</span>
+        VA AUTH
+    </a>
+    <p class="eyebrow">Identity for connected apps</p>
     <h1>VA Auth Server</h1>
-    <p class="muted">OAuth 2.1 / OpenID Connect authorization server.</p>
+    <p class="lead">A development authorization server for exploring OAuth 2.0 and OpenID Connect sign-in.</p>
 
     <div sec:authorize="isAuthenticated()">
-        <p>Signed in as <strong sec:authentication="name">user</strong></p>
+        <div class="client-summary">
+            <span class="client-icon" aria-hidden="true">✓</span>
+            <div>
+                <p class="client-name">You are signed in</p>
+                <p class="client-detail"><strong sec:authentication="name">user</strong></p>
+            </div>
+        </div>
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="secondary">Sign out</button>
         </form>
     </div>
 
     <div sec:authorize="!isAuthenticated()">
-        <a class="button" th:href="@{/login}">Sign in</a>
-        <a class="button secondary" th:href="@{/register}">Create account</a>
+        <p class="muted">Sign in to continue or create a test account to explore the authorization flow.</p>
+        <div class="actions">
+            <a class="button" th:href="@{/login}">Sign in</a>
+            <a class="button secondary" th:href="@{/register}">Create account</a>
+        </div>
     </div>
 
-    <p class="muted small"><a th:href="@{/.well-known/openid-configuration}">Discovery document</a></p>
+    <hr class="divider">
+    <p class="eyebrow">Developer checks</p>
+    <div class="link-list">
+        <a class="link-card" th:href="@{/.well-known/openid-configuration}">
+            <span><strong>OpenID Connect discovery</strong><br><span class="muted small">Inspect the provider's published endpoints</span></span>
+            <span aria-hidden="true">↗</span>
+        </a>
+        <a class="link-card" th:href="@{/actuator/health}">
+            <span><strong>Service health</strong><br><span class="muted small">Check whether the server is responding</span></span>
+            <span aria-hidden="true">↗</span>
+        </a>
+    </div>
+    <p class="muted small footer-note">Development environment · Do not use demo credentials in production.</p>
 </main>
 </body>
 </html>
