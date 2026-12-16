@@ -87,6 +87,9 @@ public class DataBootstrap implements ApplicationRunner {
                     .scope("api.read")
                     .clientSettings(ClientSettings.builder()
                             .requireAuthorizationConsent(true).requireProofKey(true).build())
+                    .tokenSettings(TokenSettings.builder()
+                            .reuseRefreshTokens(false)
+                            .build())
                     .build());
         }
         // third client for machine to machine call testing
