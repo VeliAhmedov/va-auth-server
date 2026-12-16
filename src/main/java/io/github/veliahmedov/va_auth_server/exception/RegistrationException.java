@@ -14,5 +14,10 @@ public class RegistrationException extends RuntimeException {
     public Map<String, String> getErrors() {
         return errors;
     }
-
 }
+// instead of one generic message, it collected different type registration failure related messages
+//{
+//    "username": "Username is already taken",
+//    "email": "Email is already registered",
+//    "password": "This password is too common"
+//}

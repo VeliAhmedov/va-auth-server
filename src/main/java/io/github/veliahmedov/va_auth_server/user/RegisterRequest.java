@@ -22,7 +22,7 @@ public record RegisterRequest(
 
         @NotBlank
         String confirmPassword) {
-
+    // to have already empty record in controller instead of initializing empty values inside controller
     public static RegisterRequest empty() {
         return new RegisterRequest(null, null, null, null);
     }

@@ -34,3 +34,22 @@ RegisteredClient -> An application registered with your authorization server
 PS D:\va-auth-server> keytool -genkeypair -alias auth-key -keyalg RSA -keysize 2048 -validity 3650 -storetype PKCS12 -keystore keys/auth.p12 -dname "CN=va-auth-server"
 Enter keystore password:
 Re-enter new password: 
+
+-------------------------------------------
+
+overall registration flow:
+
+          User opens /register
+(RegisterController returns register.html)
+                   ↓
+            User submits form
+(RegisterRequest is populated and @Valid runs)
+                     ↓
+        RegisterController → UserService
+(Checks password confirmation, policy, username, and email)
+                     ↓
+          PasswordEncoder + UserRepository
+(Hashes password and saves UserEntity with USER role)
+                     ↓
+          Redirect to /login?registered
+(User can now authenticate through Spring Security)

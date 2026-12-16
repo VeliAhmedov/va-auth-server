@@ -14,29 +14,35 @@ import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 public class SecurityConfig {
     // chain 1: activated on OAuth2/OIDC endpoints (/oauth2/ ; /userinfo ; /.well-known/)
     @Bean
-    @Order(1)
+    @Order(1)   //first this
     SecurityFilterChain authServerChain(HttpSecurity http) throws Exception {
+        // configure auth server endpoints
         http.oauth2AuthorizationServer(os -> {
-            http.securityMatcher(os.getEndpointsMatcher());
-            os.oidc(Customizer.withDefaults());
+            http.securityMatcher(os.getEndpointsMatcher());   // identify requests
+            os.oidc(Customizer.withDefaults());               // enable OIDC features
+            // use custom consent page instead of default one
             os.authorizationEndpoint(e -> e.consentPage("/oauth2/consent"));
         });
+        // require auth for every HTTP requests handled by this chain
         http.authorizeHttpRequests(a -> a.anyRequest().authenticated())
-                .oauth2ResourceServer(rs -> rs.jwt(Customizer.withDefaults())) // needed for /userinfo
+                // configure jwt bearer token auth for protected endpoints like /userinfo
+                .oauth2ResourceServer(rs -> rs.jwt(Customizer.withDefaults()))
+                // if user request unauthed protected page, redirect to /login, if it is API/non-HTML show error page
                 .exceptionHandling(e -> e.defaultAuthenticationEntryPointFor(
                         new LoginUrlAuthenticationEntryPoint("/login"),
                         new MediaTypeRequestMatcher(MediaType.TEXT_HTML)));
         return http.build();
     }
-    //Chain 2: default for everthing else (pages, login form
+    //Chain 2: default, ordinary browser pages (pages, login form)
     @Bean
     @Order(2)
     SecurityFilterChain defaultChain(HttpSecurity http) throws Exception {
+        // these URLs below are permitted without logged in
         http.authorizeHttpRequests(a -> a
                 .requestMatchers("/", "/login", "/register", "/error", "/css/**").permitAll()
                 .requestMatchers("/actuator/health").permitAll()
-                .anyRequest().authenticated())
-                .formLogin( f -> f.loginPage("/login"));
+                .anyRequest().authenticated())                     //everything else require login (/login)
+                .formLogin( f -> f.loginPage("/login"));  // use custom login page insteadof default
         return http.build();
     }
 }
