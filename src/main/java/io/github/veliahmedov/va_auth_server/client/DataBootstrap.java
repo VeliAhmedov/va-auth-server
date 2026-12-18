@@ -60,7 +60,7 @@ public class DataBootstrap implements ApplicationRunner {
                     // 1. app auth client and client exchange auth code for tokens, 2. refresh for access token
                     .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                     .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
-                    .redirectUri("http://127.0.0.1:8080/login/oauth2/code/demo-client")
+                    .redirectUri("http://127.0.0.1:8086/login/oauth2/code/demo-client")
                     .scope(OidcScopes.OPENID) // enable OIDC user auth and an ID token.
                     .scope(OidcScopes.PROFILE) // request profile claims like  username
                     .scope(OidcScopes.EMAIL) // request mail claims
