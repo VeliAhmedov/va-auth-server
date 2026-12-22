@@ -6,6 +6,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
@@ -15,7 +16,7 @@ public class SecurityConfig {
     // chain 1: activated on OAuth2/OIDC endpoints (/oauth2/ ; /userinfo ; /.well-known/)
     @Bean
     @Order(1)   //first this
-    SecurityFilterChain authServerChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain authServerChain(HttpSecurity http, JwtDecoder jwtDecoder) throws Exception {
         // configure auth server endpoints
         http.oauth2AuthorizationServer(os -> {
             http.securityMatcher(os.getEndpointsMatcher());   // identify requests
@@ -26,7 +27,7 @@ public class SecurityConfig {
         // require auth for every HTTP requests handled by this chain
         http.authorizeHttpRequests(a -> a.anyRequest().authenticated())
                 // configure jwt bearer token auth for protected endpoints like /userinfo
-                .oauth2ResourceServer(rs -> rs.jwt(Customizer.withDefaults()))
+                .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.decoder(jwtDecoder)))
                 // if user request unauthed protected page, redirect to /login, if it is API/non-HTML show error page
                 .exceptionHandling(e -> e.defaultAuthenticationEntryPointFor(
                         new LoginUrlAuthenticationEntryPoint("/login"),

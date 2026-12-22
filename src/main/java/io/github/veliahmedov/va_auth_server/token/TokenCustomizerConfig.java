@@ -39,9 +39,6 @@ public class TokenCustomizerConfig {
                 // below are for 2 different claims, access and ID token
                 // ACCESS TOKEN claims -> only sub changed + rules (ADMIN, USER) + standard claims remains
                 if (isAccess) {
-                    // while optional, typ wasn't shown in jwt.io so with this it is shown as well
-                    // why at+ is because ID token also considered JWT as well so we put at (access token) abbreviation
-                    context.getJwsHeader().type("at+jwt");
                     // extract ROLES from authorities and insert to jwt
                     Set<String> roles = principal.getAuthorities().stream()
                             .map(GrantedAuthority::getAuthority)
