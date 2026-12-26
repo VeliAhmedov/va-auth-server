@@ -37,18 +37,12 @@ public class AuthenticationEventListener {
         loginAttemptService.loginAttemptSuccess(username);
     }
 }
-// overall flow of bad credentials:
+// how event listener works
 /*
-1. user submit incorrect credentials
-2. spring sec load user through CustomUserDetailsService
-3. spring sec verify then reject
-4. it publishes AuthenticationFailureBadCredentialsEvent (thrown out alongside result)
-5. AuthenticationEventListener receives it (when we look up if it has name of us)
-6. LoginAttemptService.loginFailed() executes
-7. PostgreSQL increments failed_attempts to 1
-8. same does happen until 5
-9. after fifth (failed_attempts = 5), PostgreSQL set "locked_until = CURRENT_TIMESTAMP + INTERVAL '15 minutes'"
-10. when you try 6th time, CustomUserDetailsService checks "boolean locked = userEntity.getLockedUntil() != null && userEntity.getLockedUntil().isAfter(Instant.now());"
-11. then .accountLocked(locked), spring reject auth because it is locked
-12. after 15 minutes, count revert to 0 and account no longer locked
+1. User submit login credentials
+2. spring sec auth user
+3. spring sec auth event
+4. in AuthenticationEventListener, Spring automatically invoke matching @EventListener method (again abstraction and spring magic)
+5. LoginAttemptService / AuditService process done through PostgreSQL
+NOTE: in scenario, it would make sense to inject listener to controller but spring itself automatically picks up events and publishes which make things easier
  */
