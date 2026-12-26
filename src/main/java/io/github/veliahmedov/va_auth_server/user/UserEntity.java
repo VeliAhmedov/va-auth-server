@@ -53,7 +53,7 @@ public class UserEntity {
 
     // jpa executes this before insert
     @PrePersist
-    void onCreate() {
+    protected void onCreate() {
         Instant now = Instant.now();
         createdAt = now;
         updatedAt = now;
