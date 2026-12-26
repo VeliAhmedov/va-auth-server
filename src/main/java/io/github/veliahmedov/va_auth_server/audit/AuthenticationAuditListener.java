@@ -25,7 +25,7 @@ public class AuthenticationAuditListener {
         if (!(event.getAuthentication() instanceof UsernamePasswordAuthenticationToken)) {
             return;
         }
-        auditService.record(event.getAuthentication().getName(), "LOGIN_SUCCESS");
+        auditService.record(event.getAuthentication().getName(), AuditEventType.LOGIN_SUCCESS.name());
     }
 
     @EventListener
@@ -33,20 +33,21 @@ public class AuthenticationAuditListener {
         if (!(event.getAuthentication() instanceof UsernamePasswordAuthenticationToken)) {
             return;
         }
-        auditService.record(event.getAuthentication().getName(), "LOGIN_FAILURE");
+        // TODO: CHANGE IN AUDIT ENTITY TO ENUM INSTEAD OF STRING
+        auditService.record(event.getAuthentication().getName(), AuditEventType.LOGIN_FAILURE.name());
     }
 
     public void onLoginLocked(AuthenticationFailureLockedEvent event){
         if (!(event.getAuthentication() instanceof UsernamePasswordAuthenticationToken)) {
             return;
         }
-        auditService.record(event.getAuthentication().getName(), "LOGIN_LOCKED");
+        auditService.record(event.getAuthentication().getName(), AuditEventType.LOGIN_LOCKED.name());
     }
 
     public void onLoginDisabled(AuthenticationFailureDisabledEvent event){
         if (!(event.getAuthentication() instanceof UsernamePasswordAuthenticationToken)) {
             return;
         }
-        auditService.record(event.getAuthentication().getName(), "LOGIN_DISABLED");
+        auditService.record(event.getAuthentication().getName(), AuditEventType.LOGIN_DISABLED.name());
     }
 }
