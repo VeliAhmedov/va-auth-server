@@ -12,6 +12,9 @@ auth:
     path: ${AUTH_KEYSTORE_PATH:file:keys/auth.p12}
     password: ${AUTH_KEYSTORE_PASSWORD}
     alias: ${AUTH_KEY_ALIAS:auth-key}
+  lockout:
+    max-attempts: 5
+    minutes: 15
 
 spring:
   # this will enable us, to read from .env files without even putting location of path in IntelliJ Run/Debug config env files part

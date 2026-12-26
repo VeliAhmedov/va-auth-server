@@ -1,0 +1,5 @@
+- 5 consecutive failed password attempts → account locked.                        /
+- Lock duration → 15 minutes.                                                     /
+- Successful login → reset failed attempts to zero and clear any expired lock.    /
+- Attempts against an account already locked → do not increase the counter.       /
+- No changes to your existing database schema.                                    /
