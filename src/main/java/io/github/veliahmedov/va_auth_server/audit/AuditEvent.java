@@ -17,6 +17,9 @@ public class AuditEvent {
     @Column(name = "event_type", nullable = false, length = 50)
     private String eventType;
 
+    @Column(length = 45)
+    private String ip;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -27,7 +30,7 @@ public class AuditEvent {
 
     protected AuditEvent(){}
 
-    public  AuditEvent(String username, String eventType){
+    public  AuditEvent(String username, String eventType, String ip){
         this.username = username;
         this.eventType = eventType;
     }

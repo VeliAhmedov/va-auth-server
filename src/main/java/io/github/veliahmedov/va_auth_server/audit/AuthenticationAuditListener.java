@@ -2,10 +2,9 @@ package io.github.veliahmedov.va_auth_server.audit;
 
 import org.springframework.context.event.EventListener;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
-import org.springframework.security.authentication.event.AuthenticationFailureDisabledEvent;
-import org.springframework.security.authentication.event.AuthenticationFailureLockedEvent;
-import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
+import org.springframework.security.authentication.event.*;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.stereotype.Component;
 
 // @EventListener tell spring method listens for specific event of event type (AuthenticationSuccessEvent) triggered
@@ -22,32 +21,31 @@ public class AuthenticationAuditListener {
     // Listeners are ones catching events that published by Spring. inside method listener handles event
     @EventListener
     public void onLoginSuccess(AuthenticationSuccessEvent event) {
-        if (!(event.getAuthentication() instanceof UsernamePasswordAuthenticationToken)) {
-            return;
-        }
-        auditService.record(event.getAuthentication().getName(), AuditEventType.LOGIN_SUCCESS.name());
+        checkAndLog(event, AuditEventType.LOGIN_SUCCESS);
     }
 
     @EventListener
     public void onLoginFailure(AuthenticationFailureBadCredentialsEvent event){
-        if (!(event.getAuthentication() instanceof UsernamePasswordAuthenticationToken)) {
-            return;
-        }
-        // TODO: CHANGE IN AUDIT ENTITY TO ENUM INSTEAD OF STRING
-        auditService.record(event.getAuthentication().getName(), AuditEventType.LOGIN_FAILURE.name());
+        checkAndLog(event, AuditEventType.LOGIN_FAILURE);
     }
 
     public void onLoginLocked(AuthenticationFailureLockedEvent event){
-        if (!(event.getAuthentication() instanceof UsernamePasswordAuthenticationToken)) {
-            return;
-        }
-        auditService.record(event.getAuthentication().getName(), AuditEventType.LOGIN_LOCKED.name());
+        checkAndLog(event, AuditEventType.LOGIN_LOCKED);
     }
 
     public void onLoginDisabled(AuthenticationFailureDisabledEvent event){
-        if (!(event.getAuthentication() instanceof UsernamePasswordAuthenticationToken)) {
+        checkAndLog(event, AuditEventType.LOGIN_DISABLED);
+    }
+
+    private void checkAndLog(AbstractAuthenticationEvent event, AuditEventType eventType) {
+        Authentication auth = event.getAuthentication();
+        if (!(auth instanceof UsernamePasswordAuthenticationToken)) {
             return;
         }
-        auditService.record(event.getAuthentication().getName(), AuditEventType.LOGIN_DISABLED.name());
+        auditService.record(auth.getName(), eventType, ipAddress(auth));
+    }
+
+    private String ipAddress(Authentication auth) {
+        return auth.getDetails() instanceof WebAuthenticationDetails w ? w.getRemoteAddress() : null;
     }
 }
