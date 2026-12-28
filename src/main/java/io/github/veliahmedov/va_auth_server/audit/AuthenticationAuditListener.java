@@ -29,10 +29,12 @@ public class AuthenticationAuditListener {
         checkAndLog(event, AuditEventType.LOGIN_FAILURE);
     }
 
+    @EventListener
     public void onLoginLocked(AuthenticationFailureLockedEvent event){
         checkAndLog(event, AuditEventType.LOGIN_LOCKED);
     }
 
+    @EventListener
     public void onLoginDisabled(AuthenticationFailureDisabledEvent event){
         checkAndLog(event, AuditEventType.LOGIN_DISABLED);
     }
