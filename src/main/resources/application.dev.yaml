@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/authdb}
+    username: ${DB_USERNAME:auth}
+
+  security:
+    oauth2:
+      authorizationserver:
+        issuer: ${AUTH_ISSUER:http://localhost:9000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+auth:
+  keystore:
+    path: ${AUTH_KEYSTORE_PATH:file:keys/auth.p12}
+
+app:
+  bootstrap:
+    demo-user-password: ${DEMO_USER_PASSWORD}
+    demo-client-secret: ${DEMO_CLIENT_SECRET}
+    demo-service-secret: ${DEMO_SERVICE_SECRET}

@@ -1,10 +1,7 @@
+# this is shared by all profiles (dev and prod and no profile)
 server:
   port: 9000
-
-
-#logging:
-#  level:
-#    org.springframework.security: DEBUG
+  server-header: ""
 
 #key store related auth info taken from keytool command created  keys/auth.p12 file
 auth:
@@ -12,6 +9,7 @@ auth:
     path: ${AUTH_KEYSTORE_PATH:file:keys/auth.p12}
     password: ${AUTH_KEYSTORE_PASSWORD}
     alias: ${AUTH_KEY_ALIAS:auth-key}
+
   lockout:
     max-attempts: 5
     minutes: 15
@@ -20,6 +18,14 @@ spring:
   # this will enable us, to read from .env files without even putting location of path in IntelliJ Run/Debug config env files part
   config:
     import: optional:file:.env[.properties]
+
+  web:
+    error:
+      include-exception: false
+      include-message: never
+      include-binding-errors: never
+      include-stacktrace: never
+      include-path: never
 
   datasource:
     url: jdbc:postgresql://localhost:5434/authdb
@@ -36,3 +42,14 @@ spring:
       authorizationserver:
         # identifier for auth server
         issuer: http://localhost:9000       # become "iss" claim in tokens
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+  endpoint:
+    health:
+      show-details: never
+      show-components: never

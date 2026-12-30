@@ -1,0 +1,11 @@
+# currently prod is more so style choice, it takes all from shared YAML unlike dev that has additional settings
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
