@@ -32,6 +32,13 @@ build/
 ### VS Code ###
 .vscode/
 
-### ProjectFiles ###
-keys/
+### Environment secrets ###
 .env
+.env.*
+!.env.example
+
+### Signing keys ###
+keys/
+*.p12
+*.pfx
+*.jks

@@ -2,8 +2,10 @@ package io.github.veliahmedov.va_auth_server.client;
 
 import io.github.veliahmedov.va_auth_server.user.UserEntity;
 import io.github.veliahmedov.va_auth_server.user.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
@@ -19,6 +21,8 @@ import java.time.Duration;
 import java.util.Set;
 import java.util.UUID;
 // after  app started, automatically populate db with initial test users and oauth2 clients
+// as stated it put mock values for development that is why dev Profile active
+@Profile("dev")
 @Component
 public class DataBootstrap implements ApplicationRunner {
     // to find and save oauth2 clients (to request access to resource on behalf of user)
@@ -27,6 +31,15 @@ public class DataBootstrap implements ApplicationRunner {
     private final UserRepository users;
     // hash password and client secrets
     private final PasswordEncoder encoder;
+
+    @Value("${app.bootstrap.demo-user-password}")
+    private String demoUserPassword;
+
+    @Value("${app.bootstrap.demo-client-secret}")
+    private String demoClientSecret;
+
+    @Value("${app.bootstrap.demo-service-secret}")
+    private String demoServiceSecret;
 
     public DataBootstrap(RegisteredClientRepository clients, UserRepository users, PasswordEncoder encoder) {
         this.clients = clients;
@@ -43,7 +56,7 @@ public class DataBootstrap implements ApplicationRunner {
             UserEntity u = new UserEntity();
             u.setUsername("user");
             u.setEmail("user@example.com");
-            u.setPasswordHash(encoder.encode("password"));
+            u.setPasswordHash(encoder.encode(demoUserPassword));
             u.setRoles(Set.of("USER"));
             users.save(u);
         }
@@ -54,7 +67,7 @@ public class DataBootstrap implements ApplicationRunner {
                     //client identity
                     .clientId("demo-client")
                     .clientName("Demo Client")
-                    .clientSecret(encoder.encode("secret"))
+                    .clientSecret(encoder.encode(demoClientSecret))
                     // client auth using HTTP basic auth
                     .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
                     // 1. app auth client and client exchange auth code for tokens, 2. refresh for access token
@@ -97,7 +110,7 @@ public class DataBootstrap implements ApplicationRunner {
             clients.save(RegisteredClient.withId(UUID.randomUUID().toString())
                     .clientId("demo-service")
                     .clientName("Demo Service (client credentials)")
-                    .clientSecret(encoder.encode("service-secret"))
+                    .clientSecret(encoder.encode(demoServiceSecret))
                     .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
                     .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
                     .scope("api.read")

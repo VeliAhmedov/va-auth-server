@@ -4,9 +4,13 @@ services:
     container_name: va-auth-postgres   # container will be created from already created image
     environment:
       POSTGRES_DB: authdb
-      POSTGRES_USER: auth
-      POSTGRES_PASSWORD: auth
-    ports: ["5434:5432"]                 # map host port 5434 to container port 5432
-    volumes: [va_auth_pgdata:/var/lib/postgresql]
+      # instead of ${DB_PASSWORD}, this used as it indicates, compose is stopped with error moment var is empty/missing, former goes with empty value
+      POSTGRES_USER: ${DB_USERNAME:?set DB_USERNAME in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      # 127.0.0.1 restricts the database port to local machine (localhost), to prevent external network or internet access
+    ports:
+      - "127.0.0.1:5434:5432"                # map host port 5434 to container port 5432,
+    volumes:
+      - va_auth_pgdata:/var/lib/postgresql
 volumes:
   va_auth_pgdata:

@@ -28,9 +28,9 @@ spring:
       include-path: never
 
   datasource:
-    url: jdbc:postgresql://localhost:5434/authdb
-    username: auth
-    password: auth
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
   jpa:
     hibernate:
@@ -41,7 +41,7 @@ spring:
     oauth2:
       authorizationserver:
         # identifier for auth server
-        issuer: http://localhost:9000       # become "iss" claim in tokens
+        issuer: ${AUTH_ISSUER}     # become "iss" claim in tokens
 
 management:
   endpoints:
